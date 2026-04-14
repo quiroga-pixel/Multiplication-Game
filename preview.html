@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplication Dice Grid Game</title>
+  <style>
+    :root{
+      --bg:#f7fbff;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#dbe7f3;
+      --accent:#2563eb;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --p1:#60a5fa;
+      --p2:#f59e0b;
+      --empty:#eef6ff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef7ff 0%,#fdfefe 100%);
+      color:var(--ink);
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .title{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(28px, 4vw, 40px);
+    }
+    .subtitle{
+      color:var(--muted);
+      margin-top:6px;
+      font-size:16px;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns: 390px 1fr;
+      gap:18px;
+    }
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 8px 20px rgba(37,99,235,0.07);
+      padding:16px;
+    }
+    .section-title{
+      font-size:18px;
+      margin:0 0 12px 0;
+    }
+    .controls{
+      display:grid;
+      gap:12px;
+    }
+    label{
+      font-weight:700;
+      display:block;
+      margin-bottom:6px;
+    }
+    select, input[type="number"], input[type="text"]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      font-size:16px;
+      background:white;
+    }
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .dice-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin:8px 0 14px;
+    }
+    .die{
+      border-radius:20px;
+      border:2px solid var(--line);
+      background:#fff;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:52px;
+      font-weight:800;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.7);
+    }
+    .equation{
+      font-size:34px;
+      font-weight:800;
+      text-align:center;
+      padding:8px 0 12px;
+    }
+    .buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    button{
+      border:none;
+      border-radius:14px;
+      padding:12px 16px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      transition:transform .05s ease, opacity .2s ease;
+    }
+    button:hover{opacity:.96}
+    button:active{transform:translateY(1px)}
+    .primary{background:var(--accent); color:white}
+    .secondary{background:#e8f1ff; color:#1746a2}
+    .success{background:var(--good); color:white}
+    .danger{background:#fee2e2; color:#991b1b}
+    .status{
+      min-height:58px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#f8fbff;
+      border:1px dashed var(--line);
+      font-size:16px;
+      line-height:1.35;
+    }
+    .good{color:#166534}
+    .bad{color:#991b1b}
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .stat{
+      background:#f8fbff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+    }
+    .stat .big{
+      font-size:28px;
+      font-weight:800;
+      margin-top:4px;
+    }
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:white;
+    }
+    .dot{
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      display:inline-block;
+      border:1px solid rgba(0,0,0,.08);
+    }
+    .grid-wrap{
+      overflow:auto;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:#fcfeff;
+      padding:10px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(8, minmax(56px, 1fr));
+      gap:8px;
+      min-width:520px;
+    }
+    .cell{
+      aspect-ratio:1 / 1;
+      border-radius:14px;
+      border:2px solid #dbeafe;
+      background:var(--empty);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      user-select:none;
+      position:relative;
+    }
+    .cell .num{
+      font-size:22px;
+      line-height:1;
+    }
+    .cell .small{
+      font-size:11px;
+      margin-top:6px;
+      color:#64748b;
+      font-weight:700;
+    }
+    .cell.p1{
+      background:rgba(96,165,250,0.35);
+      border-color:#60a5fa;
+    }
+    .cell.p2{
+      background:rgba(245,158,11,0.35);
+      border-color:#f59e0b;
+    }
+    .cell.lock{
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,0.65);
+    }
+    .footer-note{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .banner{
+      margin-top:14px;
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:18px;
+      font-weight:800;
+      background:#ecfdf5;
+      border:1px solid #bbf7d0;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <div>
+        <h1>🎲 Multiplication Dice Grid Game</h1>
+        <div class="subtitle">Roll two dice, multiply, and color the grid. Whoever covers the most squares wins!</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <h2 class="section-title">Game Panel</h2>
+
+        <div class="controls">
+          <div class="row">
+            <div>
+              <label for="mode">Game Mode</label>
+              <select id="mode">
+                <option value="2">Two Players</option>
+                <option value="1">One Player Practice</option>
+              </select>
+            </div>
+            <div>
+              <label for="turns">Turns</label>
+              <select id="turns">
+                <option value="8">8</option>
+                <option value="10" selected>10</option>
+                <option value="12">12</option>
+                <option value="15">15</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dice-row">
+            <div class="die" id="die1">🎲</div>
+            <div class="die" id="die2">🎲</div>
+          </div>
+
+          <div class="equation" id="equation">? × ? = ?</div>
+
+          <div>
+            <label for="answer">Type the product</label>
+            <input id="answer" type="number" inputmode="numeric" min="1" max="36" placeholder="Enter the answer" />
+          </div>
+
+          <div class="buttons">
+            <button class="primary" id="rollBtn">Roll Dice</button>
+            <button class="success" id="checkBtn">Check Answer</button>
+            <button class="secondary" id="newBtn">New Game</button>
+          </div>
+
+          <div class="status" id="status">Choose your settings, then click <strong>Roll Dice</strong> to begin.</div>
+
+          <div class="stats">
+            <div class="stat">
+              <div>Current Turn</div>
+              <div class="big" id="turnStat">0 / 10</div>
+            </div>
+            <div class="stat">
+              <div>Current Player</div>
+              <div class="big" id="playerStat">Player 1</div>
+            </div>
+            <div class="stat">
+              <div>Player 1 Squares</div>
+              <div class="big" id="p1Stat">0</div>
+            </div>
+            <div class="stat">
+              <div>Player 2 Squares</div>
+              <div class="big" id="p2Stat">0</div>
+            </div>
+          </div>
+
+          <div class="banner" id="banner"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Color Grid</h2>
+        <div class="legend">
+          <span class="chip"><span class="dot" style="background:rgba(96,165,250,0.7)"></span> Player 1</span>
+          <span class="chip"><span class="dot" style="background:rgba(245,158,11,0.7)"></span> Player 2</span>
+          <span class="chip"><span class="dot" style="background:#eef6ff"></span> Empty square</span>
+        </div>
+        <div class="grid-wrap">
+          <div id="grid" class="grid"></div>
+        </div>
+        <div class="footer-note">
+          Grid products are from 1 to 36, with several repeated values so students get multiple chances to cover the board.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gridEl = document.getElementById('grid');
+    const rollBtn = document.getElementById('rollBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const newBtn = document.getElementById('newBtn');
+    const modeEl = document.getElementById('mode');
+    const turnsEl = document.getElementById('turns');
+    const answerEl = document.getElementById('answer');
+    const die1El = document.getElementById('die1');
+    const die2El = document.getElementById('die2');
+    const equationEl = document.getElementById('equation');
+    const statusEl = document.getElementById('status');
+    const bannerEl = document.getElementById('banner');
+
+    const turnStat = document.getElementById('turnStat');
+    const playerStat = document.getElementById('playerStat');
+    const p1Stat = document.getElementById('p1Stat');
+    const p2Stat = document.getElementById('p2Stat');
+
+    const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+    let state = {};
+
+    function shuffle(arr){
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildBoard(){
+      // 64 cells, values 1-36 repeated and shuffled.
+      const values = [];
+      while(values.length < 64){
+        for(let i = 1; i <= 36 && values.length < 64; i++){
+          values.push(i);
+        }
+      }
+      shuffle(values);
+      state.cells = values.map((value, idx) => ({
+        id: idx,
+        value,
+        owner: 0
+      }));
+    }
+
+    function renderBoard(){
+      gridEl.innerHTML = "";
+      state.cells.forEach(cell => {
+        const div = document.createElement('div');
+        div.className = `cell ${cell.owner === 1 ? 'p1' : cell.owner === 2 ? 'p2' : ''}`;
+        div.innerHTML = `<div class="num">${cell.value}</div><div class="small">${cell.owner === 1 ? 'P1' : cell.owner === 2 ? 'P2' : ''}</div>`;
+        gridEl.appendChild(div);
+      });
+    }
+
+    function resetGame(){
+      state = {
+        mode: Number(modeEl.value),
+        maxTurns: Number(turnsEl.value),
+        currentTurn: 0,
+        currentPlayer: 1,
+        dice: [null, null],
+        product: null,
+        rolled: false,
+        finished: false,
+        p1: 0,
+        p2: 0,
+      };
+      buildBoard();
+      renderBoard();
+      die1El.textContent = "🎲";
+      die2El.textContent = "🎲";
+      equationEl.textContent = "? × ? = ?";
+      answerEl.value = "";
+      bannerEl.style.display = "none";
+      bannerEl.textContent = "";
+      statusEl.innerHTML = 'Choose your settings, then click <strong>Roll Dice</strong> to begin.';
+      updateStats();
+    }
+
+    function updateStats(){
+      turnStat.textContent = `${state.currentTurn} / ${state.maxTurns}`;
+      playerStat.textContent = state.mode === 1 ? "Practice" : `Player ${state.currentPlayer}`;
+      p1Stat.textContent = state.p1;
+      p2Stat.textContent = state.mode === 1 ? "-" : state.p2;
+    }
+
+    function rollDice(){
+      if(state.finished){
+        statusEl.innerHTML = 'The game is over. Click <strong>New Game</strong> to play again.';
+        return;
+      }
+      if(state.rolled){
+        statusEl.innerHTML = 'Answer the current multiplication problem before rolling again.';
+        return;
+      }
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      state.dice = [d1, d2];
+      state.product = d1 * d2;
+      state.rolled = true;
+
+      die1El.textContent = diceFaces[d1 - 1];
+      die2El.textContent = diceFaces[d2 - 1];
+      equationEl.textContent = `${d1} × ${d2} = ?`;
+      answerEl.value = "";
+      answerEl.focus();
+      statusEl.innerHTML = `Now solve the multiplication sentence.`;
+    }
+
+    function claimSquare(product){
+      const openMatches = state.cells.filter(c => c.value === product && c.owner === 0);
+      if(openMatches.length === 0){
+        return false;
+      }
+      const chosen = openMatches[Math.floor(Math.random() * openMatches.length)];
+      chosen.owner = state.currentPlayer;
+      if(state.currentPlayer === 1) state.p1 += 1;
+      if(state.currentPlayer === 2) state.p2 += 1;
+      renderBoard();
+      return true;
+    }
+
+    function nextPlayer(){
+      if(state.mode === 2){
+        state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
+      }
+    }
+
+    function endGame(){
+      state.finished = true;
+      let msg = "";
+      if(state.mode === 1){
+        msg = `Great job! You covered ${state.p1} squares.`;
+      } else if(state.p1 > state.p2){
+        msg = `🏆 Player 1 wins with ${state.p1} squares!`;
+      } else if(state.p2 > state.p1){
+        msg = `🏆 Player 2 wins with ${state.p2} squares!`;
+      } else {
+        msg = `🤝 It's a tie! Both players covered ${state.p1} squares.`;
+      }
+      bannerEl.textContent = msg;
+      bannerEl.style.display = "block";
+      statusEl.innerHTML = 'Game finished! Click <strong>New Game</strong> to play again.';
+    }
+
+    function checkAnswer(){
+      if(state.finished){
+        statusEl.innerHTML = 'The game is already over. Click <strong>New Game</strong>.';
+        return;
+      }
+      if(!state.rolled){
+        statusEl.innerHTML = 'Click <strong>Roll Dice</strong> first.';
+        return;
+      }
+
+      const value = Number(answerEl.value);
+      if(!value){
+        statusEl.innerHTML = 'Please type an answer first.';
+        return;
+      }
+
+      if(value === state.product){
+        const claimed = claimSquare(value);
+        state.currentTurn += 1;
+
+        if(claimed){
+          statusEl.innerHTML = `<span class="good">Correct!</span> ${state.dice[0]} × ${state.dice[1]} = ${state.product}. A matching square was colored.`;
+        } else {
+          statusEl.innerHTML = `<span class="good">Correct!</span> But all squares with ${state.product} are already taken, so no new square was added this turn.`;
+        }
+
+        state.rolled = false;
+        state.product = null;
+        state.dice = [null, null];
+        die1El.textContent = "🎲";
+        die2El.textContent = "🎲";
+        equationEl.textContent = "? × ? = ?";
+        answerEl.value = "";
+
+        if(state.currentTurn >= state.maxTurns){
+          updateStats();
+          endGame();
+          return;
+        }
+
+        nextPlayer();
+        updateStats();
+      } else {
+        statusEl.innerHTML = `<span class="bad">Not yet.</span> Try again.`;
+        answerEl.focus();
+      }
+    }
+
+    rollBtn.addEventListener('click', rollDice);
+    checkBtn.addEventListener('click', checkAnswer);
+    newBtn.addEventListener('click', resetGame);
+    answerEl.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') checkAnswer();
+    });
+    modeEl.addEventListener('change', resetGame);
+    turnsEl.addEventListener('change', resetGame);
+
+    resetGame();
+  </script>
+</body>
+</html>
